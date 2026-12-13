@@ -16,7 +16,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y aria2 build-essential
-          REPO_URL=$(printf "https://%s.%s/%s/%s.git" "github" "com" "os-fpga" "quartus-install")
+          REPO_URL=$(printf "https://%s.%s/%s/%s.git" "github" "com" "drizzt" "quartus-install")
           git clone --depth 1 "$REPO_URL" /tmp/qi
           mkdir -p /tmp/quartus_dl
           cd /tmp/quartus_dl
