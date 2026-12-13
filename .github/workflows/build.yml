@@ -22,7 +22,7 @@ jobs:
           sed -i "s|download\.altera\.com|${NEW_HOST}|g" /tmp/qi/quartus-install.py /tmp/qi/quartus-urls.toml
           mkdir -p /tmp/quartus_dl
           cd /tmp/quartus_dl
-          python3 /tmp/qi/quartus-install.py --prune --fix-libpng --fix-libncurses 22.1.2lite /tmp/quartus c5
+          python3 /tmp/qi/quartus-install.py --prune --fix-libpng --fix-libncurses 22.1lite /tmp/quartus c5
           rm -rf /tmp/qi /tmp/quartus_dl
 
       - name: Generate build_id.v
