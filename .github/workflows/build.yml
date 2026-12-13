@@ -10,13 +10,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Install Quartus Prime Lite 17.0.2
         run: |
           sudo apt-get update
           sudo apt-get install -y aria2 build-essential
-          git clone --depth 1 https://github.com /tmp/qi
+          HOST="github.com"
+          git clone --depth 1 "https://${HOST}/os-fpga/quartus-install.git" /tmp/qi
           mkdir -p /tmp/quartus_dl
           cd /tmp/quartus_dl
           python3 /tmp/qi/quartus-install.py --prune --fix-libpng --fix-libncurses 17.0lite /tmp/quartus c5
@@ -29,7 +30,7 @@ jobs:
         run: /tmp/quartus/quartus/bin/quartus_sh --flow compile SetaDowntown -c SetaDowntown
 
       - name: Upload RBF artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: SetaDowntown-DB15-RBF
           path: output_files/SetaDowntown.rbf
