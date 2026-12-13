@@ -8,15 +8,11 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: docker.io/didiermalenfant/quartus:17.0.2-lite
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Install Quartus Prime Lite 17.0.2
-        uses: antonizoon/quartus-action@v1
-        with:
-          version: '17.0.2.602'
-          components: 'quartus,cyclonev'
 
       - name: Generate build_id.v
         run: quartus_sh -t sys/build_id.tcl x SetaDowntown SetaDowntown
