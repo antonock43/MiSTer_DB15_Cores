@@ -1,0 +1,27 @@
+name: Build SetaDowntown RBF
+
+on:
+  push:
+    branches: [ main, master, feat/db15-support ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/antonizoon/quartus-lite:17.0.2
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate build_id.v
+        run: quartus_sh -t sys/build_id.tcl x SetaDowntown SetaDowntown
+
+      - name: Compile SetaDowntown (Release)
+        run: quartus_sh --flow compile SetaDowntown -c SetaDowntown
+
+      - name: Upload RBF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SetaDowntown-DB15-RBF
+          path: output_files/SetaDowntown.rbf
