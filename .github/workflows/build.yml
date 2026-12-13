@@ -20,7 +20,7 @@ jobs:
           git clone --depth 1 "$REPO_URL" /tmp/qi
           mkdir -p /tmp/quartus_dl
           cd /tmp/quartus_dl
-          python3 /tmp/qi/quartus-install.py --prune --fix-libpng --fix-libncurses 17.0lite /tmp/quartus c5
+          python3 /tmp/qi/quartus-install.py --prune --fix-libpng --fix-libncurses 17.0std /tmp/quartus c5
           rm -rf /tmp/qi /tmp/quartus_dl
 
       - name: Generate build_id.v
