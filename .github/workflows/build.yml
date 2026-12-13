@@ -8,17 +8,25 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: docker.io/didiermalenfant/quartus:17.0.2-lite
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install Quartus Prime Lite 17.0.2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y aria2 build-essential
+          git clone --depth 1 https://github.com /tmp/qi
+          mkdir -p /tmp/quartus_dl
+          cd /tmp/quartus_dl
+          python3 /tmp/qi/quartus-install.py --prune --fix-libpng --fix-libncurses 17.0lite /tmp/quartus c5
+          rm -rf /tmp/qi /tmp/quartus_dl
+
       - name: Generate build_id.v
-        run: quartus_sh -t sys/build_id.tcl x SetaDowntown SetaDowntown
+        run: /tmp/quartus/quartus/bin/quartus_sh -t sys/build_id.tcl x SetaDowntown SetaDowntown
 
       - name: Compile SetaDowntown (Release)
-        run: quartus_sh --flow compile SetaDowntown -c SetaDowntown
+        run: /tmp/quartus/quartus/bin/quartus_sh --flow compile SetaDowntown -c SetaDowntown
 
       - name: Upload RBF artifact
         uses: actions/upload-artifact@v4
