@@ -9,7 +9,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/antonizoon/quartus-lite:17.0.2
+      image: docker.io/raetro/quartus-lite:17.0.2
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
