@@ -27,7 +27,6 @@ module emu
 ///////// Ports this core does not use /////////
 
 assign ADC_BUS  = 'Z;
-assign USER_OUT = '1;
 assign {UART_RTS, UART_TXD, UART_DTR} = 0;
 assign {SD_SCK, SD_MOSI, SD_CS} = 'Z;
 
@@ -113,6 +112,8 @@ localparam CONF_STR = {
 	"H1P1O[82],Pause CPU,Off,On;",
 	"H1P1O[93],Tile row cache,On,Off;",
 	"-;",
+        "O[2:1],UserIO Joystick,Off,Saturn,DB9MD,DB15;",
+        "-;",
 	"T[0],Reset;",
 	"R[0],Reset and close OSD;",
 	// entry i is joystick bit 4 + i, matching the .mra <buttons>
@@ -286,7 +287,28 @@ always @(posedge clk_sys)
 
 wire [15:0] dsw_in = {sw[0], sw[1]};
 
-///////////////////////   INPUTS   ///////////////////////////////
+wire [15:0] joydb_1, joydb_2;
+wire        JOY_CLK, JOY_LOAD;
+wire        db15_en = (status[2:1] == 2'd3);
+
+assign USER_PP  = db15_en ? 8'b00000011 : 8'b00000000;
+assign USER_OUT = db15_en ? {6'b111011, JOY_CLK, JOY_LOAD} : 8'hFF;
+assign USER_OSD = db15_en & joydb_1[10] & joydb_1[6];
+
+joy_db15 joy_db15_inst (
+	.clk       ( CLK_50M                   ),
+	.JOY_CLK   ( JOY_CLK                   ),
+	.JOY_DATA  ( db15_en ? USER_IN[5] : 1'b1 ),
+	.JOY_LOAD  ( JOY_LOAD                  ),
+	.joystick1 ( joydb_1                   ),
+	.joystick2 ( joydb_2                   )
+);
+
+wire [31:0] joydb0_ext = {20'd0, joydb_1[11], (joydb_1[10] | joydb_1[6] | joydb_1[7]), joydb_1[9:8], 2'b00, joydb_1[5:0]};
+wire [31:0] joydb1_ext = {20'd0, joydb_2[11], (joydb_2[10] | joydb_2[6] | joydb_2[7]), joydb_2[9:8], 2'b00, joydb_2[5:0]};
+
+wire [31:0] joy0 = joystick_0 | joydb0_ext;
+wire [31:0] joy1 = joystick_1 | joydb1_ext;
 
 wire [2:0] input_layout;
 
@@ -304,11 +326,11 @@ endfunction
 // however long the button is held (a held coin miscounted on DownTown and
 // Twin Eagle). dt_coin[i] is player i+1's, driven below after core_vb.
 reg  [1:0] dt_coin = 2'b00;
-wire [15:0] p1_in = ~{8'h00, dt_port(joystick_0, input_layout)};
-wire [15:0] p2_in = ~{8'h00, dt_port(joystick_1, input_layout)};
+wire [15:0] p1_in = ~{8'h00, dt_port(joy0, input_layout)};
+wire [15:0] p2_in = ~{8'h00, dt_port(joy1, input_layout)};
 wire [15:0] coins_in = (input_layout == 3'd1)
-	? ~{8'h00, dt_coin[0], dt_coin[1], joystick_0[13], 1'b0, 4'h0}
-	: ~{8'h00, 2'b00, 1'b0, joystick_0[13], joystick_1[10], joystick_0[10], dt_coin[1], dt_coin[0]};
+	? ~{8'h00, dt_coin[0], dt_coin[1], joy0[13], 1'b0, 4'h0}
+	: ~{8'h00, 2'b00, 1'b0, joy0[13], joy1[10], joy0[10], dt_coin[1], dt_coin[0]};
 
 // Rotary joysticks: Rotate Left / Rotate Right (buttons 3 and 4), stepping
 // while held, as the Ikari Warriors core. DownTown reads a 12-position switch;
@@ -317,8 +339,8 @@ wire [1:0] rot_step_l, rot_step_r;
 rotary_input u_rot (
 	.clk(clk_sys), .reset(reset),
 	.speed(status[114:113]), .grs(status[115]), .ps2_key(ps2_key),
-	.btn_left({joystick_1[6], joystick_0[6]}),
-	.btn_right({joystick_1[7], joystick_0[7]}),
+	.btn_left({joy1[6], joy0[6]}),
+	.btn_right({joy1[7], joy0[7]}),
 	.step_left(rot_step_l), .step_right(rot_step_r)
 );
 reg  [3:0] rot_pos [0:1];
@@ -340,7 +362,7 @@ always @(posedge clk_sys) begin
 end
 
 // Pause: joystick bit 12 toggles; the Debug page's Pause CPU is ORed in.
-wire pause_btn = joystick_0[12] | joystick_1[12];
+wire pause_btn = joy0[12] | joy1[12];
 reg  pause_btn_d, pause_toggle;
 always @(posedge clk_sys) begin
 	pause_btn_d <= pause_btn;
@@ -370,11 +392,12 @@ reg [2:0] dt_coin_left [0:1];
 always @(posedge clk_sys) begin
 	core_vb_d <= core_vb;
 	for (int c = 0; c < 2; c++) begin
-		dt_coin_btn_d[c] <= c ? joystick_1[11] : joystick_0[11];
+		dt_coin_btn_d[c] <= c ? joy1[11] : joy0[11];
 		if (reset) begin
 			dt_coin[c]      <= 1'b0;
 			dt_coin_left[c] <= 3'd0;
-		end else if ((c ? joystick_1[11] : joystick_0[11]) && !dt_coin_btn_d[c] && !dt_coin[c]) begin
+		end else if ((c ? joy1[11] : joy0[11]) && !dt_coin_btn_d[c] && !dt_coin[c]) begin
+
 			dt_coin[c]      <= 1'b1;
 			dt_coin_left[c] <= 3'd5;
 		end else if (dt_coin[c] && core_vb && !core_vb_d) begin
