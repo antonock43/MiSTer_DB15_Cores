@@ -21,3 +21,17 @@ Colección de *cores* arcade modificados para **MiSTer FPGA** con soporte nativo
   * **1.5x (12 MHz):** Moderate boost to reduce heavy sprite slowdowns.
   * **2x (16 MHz):** Full speed boost (matching the 16 MHz specification of higher-clocked boards on the same hardware) to eliminate slowdowns completely.
 * **Audio & Video Preservation:** Video pixel clock (60 Hz) and sound sub-systems (X1-010 / 65C02 / YM) remain locked to their original frequencies to prevent sync issues or audio pitch distortion.
+
+
+# Mystic Warriors (Konami GX128) — MiSTer-DB9 / DB15 Support
+
+Fork of the **Mystic Warriors (1993)** arcade core for MiSTer FPGA with native zero-latency **User I/O joystick support** (DB15 Neo Geo / Arcade, DB9 Mega Drive, and Saturn) powered by the unified **MiSTer-DB9** framework.
+
+## What's Implemented
+* **Multi-Protocol User I/O:** Full support for **DB15** (Neo Geo / Arcade splitters), **DB9MD** (Mega Drive 3/6-button), and **Sega Saturn** controllers.
+* **OSD Integration:** Added the `Input / DB15` menu (`UserIO Joystick` and `UserIO Players` 1P/2P) using 128-bit `hps_io` (`WIDE=1`), plus full OSD navigation and `Start + C` OSD hotkey.
+* **Custom Arcade Button Mapping:** Standard **Shoot** (A), **Jump** (B), and **Coin** (Select), with **Start** mapped to the Neo Geo **Start** button as well as **C** and **D** for convenience on 4/6-button arcade sticks.
+* **USB Coexistence:** User I/O controls are OR-merged with standard USB/HPS gamepads so both can be used simultaneously.
+
+## Building
+Compile `MysticWarriors.qpf` using **Intel Quartus Prime Lite 17.0.2** targeting Cyclone V (`5CSEBA6U23I7`).
